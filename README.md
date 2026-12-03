@@ -1,13 +1,20 @@
 # Glødværk · Støberiet
 
-Et 3D-spil i førsteperson, hvor du skal finde og nedkæmpe tre vagtdroner for at sikre støberiet.
+Et 3D-spil i førsteperson. Nedkæmp syv maskiner i støberiets fem haller. Følg de gule gulvstriber fra den tredje hal ind i østfløjen.
+
+De røde vagtdroner flyver højt eller lavt, og de blå spejderdroner dykker og skifter retning. I østfløjen møder du den gule rambuk og den lilla ovnvagt. Når rambukken blinker, så gå til siden. Ovnvagtens glødekugler kan du undvige eller søge dækning for bag de stablede kasser.
 
 Åbn [index.html](index.html) i en browser med WebGL, og klik på **Start spil**.
 
 ## Styring
 
-- Bevæg dig med **WASD**, og sigt med musen eller venstre og højre piletast.
+- Gå frem og tilbage med **↑** og **↓**, og gå til siden med **←** og **→**. Du kan også bruge **WASD**.
+- Bevæg musen eller stryg med én finger på touchpadden for at kigge og sigte op, ned og til siderne.
 - Skyd med **venstreklik** eller **mellemrum**, og genlad med **R**.
 - Sæt spillet på pause med **Esc**.
 
 På en touchskærm bevæger du dig med styrefeltet til venstre. Træk i billedet for at sigte, og tryk på **Skyd** for at skyde.
+
+## Udgivelse
+
+Kør `node scripts/version-assets.mjs` før upload. Scriptet giver lokale scripts, stylesheets og billeder en version ud fra filens indhold. Upload det opdaterede `index.html` sammen med filerne. Servér HTML-siden med `Cache-Control: no-cache`, så browseren tjekker for en ny udgave ved næste besøg.
