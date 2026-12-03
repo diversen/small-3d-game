@@ -132,21 +132,37 @@ function run(){
     box(s*.57,.32,.22,.14,.55,.13,'937e81');
   }
   const furnaceMesh=mesh();
-  // The press robot has a toothed jaw, a furnace chest and two piston-mounted cannons.
-  box(0,.15,0,1.38,1.04,.84,'554a43');
-  box(0,.91,-.08,.85,.58,.67,'403d3d');
-  box(0,.96,-.43,.68,.10,.08,'ff3429',1);
-  for(let i=-1;i<=1;i++)box(i*.19,.68,-.44,.11,.21,.10,'c2ab8c');
-  for(let i=-1;i<=1;i++)box(i*.21,.19,-.45,.12,.43,.09,'ff7c39',1);
-  for(const s of [-1,1]){
-    box(s*.46,-.57,.02,.51,.51,.59,'645950');
-    box(s*.46,-1.04,0,.35,.60,.44,'343839');
-    box(s*.46,-1.43,-.12,.64,.34,.90,'514c45');
-    box(s*.87,.49,.04,.65,.59,.79,'754a3e');
-    box(s*1.03,.12,-.27,.39,.39,.99,'35393b');
-    box(s*1.03,.12,-.79,.26,.23,.08,'ff4f2c',1);
+  // Slagteren is a baked, flat-shaded glTF mesh with one indexed primitive per material.
+  function readButcherMesh(encoded){
+    const bytes=Uint8Array.from(atob(encoded),c=>c.charCodeAt(0));
+    const header=new DataView(bytes.buffer);
+    const jsonLength=header.getUint32(12,true);
+    const model=JSON.parse(new TextDecoder().decode(bytes.subarray(20,20+jsonLength)));
+    const binaryOffset=28+jsonLength;
+    function values(index,Type,components){
+      const accessor=model.accessors[index],view=model.bufferViews[accessor.bufferView];
+      const offset=binaryOffset+(view.byteOffset||0)+(accessor.byteOffset||0);
+      return new Type(bytes.buffer,offset,accessor.count*components);
+    }
+    for(const primitive of model.meshes[0].primitives){
+      const positions=values(primitive.attributes.POSITION,Float32Array,3);
+      const indices=values(primitive.indices,Uint16Array,1);
+      const material=model.materials[primitive.material];
+      const color=material.pbrMetallicRoughness.baseColorFactor.slice(0,3).map(
+        linear=>linear<=.0031308?12.92*linear:1.055*linear**(1/2.4)-.055);
+      const glow=material.emissiveFactor?.some(value=>value>0)?1:0;
+      for(let i=0;i<indices.length;i+=3){
+        const [a,b,c]=[indices[i],indices[i+1],indices[i+2]].map(index=>positions.subarray(3*index,3*index+3));
+        const ux=b[0]-a[0],uy=b[1]-a[1],uz=b[2]-a[2];
+        const vx=c[0]-a[0],vy=c[1]-a[1],vz=c[2]-a[2];
+        const nx=uy*vz-uz*vy,ny=uz*vx-ux*vz,nz=ux*vy-uy*vx;
+        const length=Math.hypot(nx,ny,nz)||1;
+        for(const p of [a,b,c])verts.push(...p,nx/length,ny/length,nz/length,...color,glow);
+      }
+    }
+    return mesh();
   }
-  const butcherMesh=mesh();
+  const butcherMesh=readButcherMesh(slagterenGLB);
   box(0,0,0,.25,.25,.25,'ff69a7',1);box(0,0,0,.15,.32,.16,'ffe9cd',1);
   const emberMesh=mesh();
   const models={

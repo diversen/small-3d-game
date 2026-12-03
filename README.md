@@ -6,6 +6,8 @@ De røde vagtdroner flyver højt eller lavt, og de blå spejderdroner dykker og 
 
 Bag ovnhallen viser røde lamper vej til pressehallen. Her står Slagteren, en tung robot med to armkanoner. Når den blinker, har den valgt sit mål. Træd til siden eller i dækning, og skyd tilbage mellem dens salver.
 
+Slagterens originale [3D-model i GLB-format](models/slagteren.glb) kan åbnes i fx Blender.
+
 Åbn [index.html](index.html) i en browser med WebGL, og klik på **Start spil**.
 
 ## Styring
@@ -19,4 +21,4 @@ På en touchskærm bevæger du dig med styrefeltet til venstre. Træk i billedet
 
 ## Udgivelse
 
-Kør `node scripts/version-assets.mjs` før upload. Scriptet giver lokale scripts, stylesheets og billeder en version ud fra filens indhold. Upload det opdaterede `index.html` sammen med filerne. Servér HTML-siden med `Cache-Control: no-cache`, så browseren tjekker for en ny udgave ved næste besøg.
+Kør `node scripts/version-assets.mjs` før upload. Scriptet pakker også `models/slagteren.glb` til brug i browseren, så spillet kan åbnes fra disk. Det giver lokale scripts, stylesheets og billeder en version ud fra filens indhold. Upload det opdaterede `index.html` sammen med filerne. Servér HTML-siden med `Cache-Control: no-cache`, så browseren tjekker for en ny udgave ved næste besøg.

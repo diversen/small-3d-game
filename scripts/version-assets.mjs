@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import { readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 
 const root = new URL('../', import.meta.url);
 const graphics = /\.(?:avif|gif|ico|jpe?g|png|svg|webp)$/i;
@@ -25,6 +25,12 @@ function rewrite(file, transform) {
   const after = transform(before);
   if (before !== after) writeFileSync(file, after);
 }
+
+// A classic script carries the GLB bytes so opening index.html from disk also works.
+const model = readFileSync(new URL('models/slagteren.glb', root));
+const bundle = new URL('models/slagteren.js', root);
+const script = `// Generated from slagteren.glb by version-assets.mjs.\nconst slagterenGLB = '${model.toString('base64')}';\n`;
+if (!existsSync(bundle) || readFileSync(bundle, 'utf8') !== script) writeFileSync(bundle, script);
 
 const index = new URL('index.html', root);
 rewrite(index, html => html.replace(/\b(src|href)=(["'])(.*?)\2/gi,
