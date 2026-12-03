@@ -50,7 +50,10 @@ function run(){
     if(z===16||z===17)wing='######...######';
     if(z>=18&&z<=27)wing='##...........##';
     if(z>=24&&z<=26){row=row.slice(0,-1)+'.';wing='.............##';}
-    return row+wing;
+    let pressHall='##############';
+    if(z>=3&&z<=12)pressHall='###..........#';
+    if(z>=7&&z<=9){wing=wing.slice(0,-1)+'.';pressHall='.............#';}
+    return row+wing+pressHall;
   });
   const free=(x,z)=>layout[Math.floor(z)]?.[Math.floor(x+6.5)]==='.';
   const metal=['414542','454844','494a45','3d413e','4d4e47'];
@@ -81,7 +84,8 @@ function run(){
   const digits=['111011','101001','101001','101001','111011'];
   digits.forEach((row,r)=>[...row].forEach((v,k)=>{if(v==='1')box(-3.85+k*.20,2.7-r*.20,9.94,.194,.194,.05,'d0ad82');}));
   const crates=[[-3.8,7.4,2],[-2.8,8.35],[3.85,7.8],[3.83,6.6],[-3.3,17.4],[2.9,19.5],[-3.7,25.1],[4.3,26.8,2],
-    [10.2,19.6,2],[17.7,25.7],[11.3,8.4,2],[12.2,12.9,2],[18.4,14.4]];
+    [10.2,19.6,2],[17.7,25.7],[11.3,8.4,2],[12.2,12.9,2],[18.4,14.4],
+    [26.8,6.6,3],[28.6,10.2,3]];
   function crate(x,y,z){box(x,y+.51,z,1.05,1.01,1.05,'585343');for(const s of [-1,1]){box(x+s*.43,y+.53,z,.13,1.04,1.12,'32372f');box(x,y+.5+s*.43,z,1.12,.13,1.12,'343930');}box(x,y+.63,z-.54,.34,.11,.015,'b4975c');}
   crates.forEach(([x,z,count=1])=>{for(let level=0;level<count;level++)crate(x,level*1.05,z);});
   // Distinct lights and floor markings guide players through the east wing.
@@ -92,6 +96,11 @@ function run(){
   for(const z of [6.12,15.87])for(const x of [10.5,17.5,19]){
     box(x,2.2,z,.84,2.8,.22,'4c3633');
     for(let i=0;i<5;i++)box(x,1.3+i*.4,z+(z<10?.13:-.13),.64,.12,.08,'ff7951',1);
+  }
+  for(const z of [7.12,9.88])box(22,2,z,.24,2.7,.1,'ff4131',1);
+  for(const z of [4,6,8,10,12]){
+    box(34.15,2,z,.48,3.8,.57,'4c3833');
+    box(33.89,2.3,z,.05,1.8,.2,'fc5035',1);
   }
   const world=mesh();
   // Stepped armour, luminous optics and twin hover engines.
@@ -123,13 +132,29 @@ function run(){
     box(s*.57,.32,.22,.14,.55,.13,'937e81');
   }
   const furnaceMesh=mesh();
+  // The press robot has a toothed jaw, a furnace chest and two piston-mounted cannons.
+  box(0,.15,0,1.38,1.04,.84,'554a43');
+  box(0,.91,-.08,.85,.58,.67,'403d3d');
+  box(0,.96,-.43,.68,.10,.08,'ff3429',1);
+  for(let i=-1;i<=1;i++)box(i*.19,.68,-.44,.11,.21,.10,'c2ab8c');
+  for(let i=-1;i<=1;i++)box(i*.21,.19,-.45,.12,.43,.09,'ff7c39',1);
+  for(const s of [-1,1]){
+    box(s*.46,-.57,.02,.51,.51,.59,'645950');
+    box(s*.46,-1.04,0,.35,.60,.44,'343839');
+    box(s*.46,-1.43,-.12,.64,.34,.90,'514c45');
+    box(s*.87,.49,.04,.65,.59,.79,'754a3e');
+    box(s*1.03,.12,-.27,.39,.39,.99,'35393b');
+    box(s*1.03,.12,-.79,.26,.23,.08,'ff4f2c',1);
+  }
+  const butcherMesh=mesh();
   box(0,0,0,.25,.25,.25,'ff69a7',1);box(0,0,0,.15,.32,.16,'ffe9cd',1);
   const emberMesh=mesh();
   const models={
     guard:{mesh:drone,life:3,width:.75,height:.34,color:'#ff8550'},
     scout:{mesh:scoutMesh,life:2,width:.51,height:.20,color:'#82f6ff'},
     ram:{mesh:ramMesh,life:7,width:.89,height:.48,color:'#ffcc51'},
-    furnace:{mesh:furnaceMesh,life:6,width:.71,height:.56,color:'#ff8cbe'}
+    furnace:{mesh:furnaceMesh,life:6,width:.71,height:.56,color:'#ff8cbe'},
+    butcher:{mesh:butcherMesh,life:16,width:1.2,height:1.35,color:'#ff4131'}
   };
   const embers=[];
   box(0,-.21,.01,.16,.34,.18,'493a31');box(0,-.065,.13,.21,.16,.48,'363d3c');box(0,.05,.13,.225,.13,.53,'666e69');box(0,.126,.13,.185,.028,.48,'81877c');
@@ -152,10 +177,12 @@ function run(){
       {x:-1.8,z:25.7,altitude:2.65},
       {x:2.8,z:26.3,type:'scout'},
       {x:15.5,z:23.8,type:'ram',altitude:.83},
-      {x:15.6,z:9.1,type:'furnace',altitude:2.65}
+      {x:15.6,z:9.1,type:'furnace',altitude:2.65},
+      {x:32,z:7.7,type:'butcher',altitude:1.61,burst:0,engaged:false}
     ].map(({type='guard',...e},i)=>({...e,type,phase:i*2.1,life:models[type].life,hurt:0,
       attack:type==='guard'||type==='scout'?2+i*.3:1.2,windup:0,rush:0}));
     embers.length=0;
+    byId('bossStatus').hidden=true;
     byId('enemyTotal').textContent=String(enemies.length).padStart(2,'0');
     hp=100;ammo=8;kills=reload=recoil=shotDelay=damage=steps=stepDistance=0;updateHUD();
   }
@@ -174,10 +201,16 @@ function run(){
     }
     return true;
   }
-  function move(obj,dx,dz,r){if(clearAt(obj.x+dx,obj.z,r))obj.x+=dx;if(clearAt(obj.x,obj.z+dz,r))obj.z+=dz;}
+  function move(obj,dx,dz,r){
+    const robot=obj===player&&enemies.find(e=>e.type==='butcher'&&e.life);
+    const canEnter=(x,z)=>clearAt(x,z,r)&&(!robot||Math.hypot(x-robot.x,z-robot.z)>1+r);
+    if(canEnter(obj.x+dx,obj.z))obj.x+=dx;
+    if(canEnter(obj.x,obj.z+dz))obj.z+=dz;
+  }
   function load(){if(mode==='play'&&!reload&&ammo<8){reload=1.05;audio.effect('reload');updateHUD();}}
   function eyeHeight(){return 1.45+.025*Math.sin(steps);}
   function droneHeight(e){
+    if(e.type==='butcher')return e.altitude;
     if(e.type==='scout')return 1.74+.94*Math.sin(e.phase*1.8)+.20*Math.sin(e.phase*4.3);
     return e.altitude+.25*Math.sin(e.phase*1.6);
   }
@@ -194,7 +227,11 @@ function run(){
         target=e;nearest=front;
       }
     }
-    if(target){target.life--;target.hurt=.18;if(!target.life){kills++;audio.effect('destroyed');}else audio.effect('hit');}
+    if(target){
+      target.life--;target.hurt=.18;
+      if(target.type==='butcher')showBossHealth(target);
+      if(!target.life){kills++;audio.effect('destroyed');}else audio.effect('hit');
+    }
     if(kills===enemies.length)state('win');updateHUD();
   }
   byId('start').onclick=start;byId('help').onclick=()=>{if(mode==='play')state('pause');guide.showModal();};byId('close').onclick=()=>guide.close();
@@ -229,6 +266,37 @@ function run(){
     hp=Math.max(0,hp-amount);damage=1;audio.effect('damage');updateHUD();
     if(!hp)state('lose');
   }
+  function showBossHealth(e){
+    byId('bossStatus').hidden=!e.life;
+    byId('bossHealth').max=models.butcher.life;
+    byId('bossHealth').value=e.life;
+  }
+  function updateButcher(e,dt,dx,dz,dist){
+    if(e.windup>0){
+      e.windup=Math.max(0,e.windup-dt);
+      if(e.windup>0)return;
+      e.burst=3;e.attack=0;
+    }
+    if(e.burst){
+      e.attack-=dt;
+      if(e.attack>0)return;
+      const barrel=e.burst%2?1.03:-1.03;
+      const x=e.x+.84*e.aimX-barrel*e.aimZ,z=e.z+.84*e.aimZ+barrel*e.aimX,y=e.altitude+.12;
+      const vx=e.targetX-x,vy=e.targetY-y,vz=e.targetZ-z;
+      const speed=6.5/(Math.hypot(vx,vy,vz)||1);
+      embers.push({x,y,z,vx:vx*speed,vy:vy*speed,vz:vz*speed,life:3,damage:12});
+      audio.effect('volley');
+      e.burst--;e.attack=e.burst?.23:2.1;
+      return;
+    }
+    if(dist>15||!visible(e.x,e.altitude,e.z))return;
+    if(!e.engaged){e.engaged=true;showBossHealth(e);}
+    e.attack-=dt;
+    if(e.attack>0)return;
+    e.targetX=player.x;e.targetY=eyeHeight();e.targetZ=player.z;
+    e.aimX=dx/(dist||1);e.aimZ=dz/(dist||1);e.windup=.9;
+    audio.effect('warning');
+  }
   function updateHeavy(e,dt,dx,dz,dist){
     const ram=e.type==='ram';
     if(e.rush>0){
@@ -243,7 +311,7 @@ function run(){
       e.windup=Math.max(0,e.windup-dt);
       if(e.windup>0)return;
       if(ram)e.rush=1.1;
-      else embers.push({x:e.x,y:e.fireY,z:e.z,vx:e.aimX*5,vy:e.aimY*5,vz:e.aimZ*5,life:2.8});
+      else embers.push({x:e.x,y:e.fireY,z:e.z,vx:e.aimX*5,vy:e.aimY*5,vz:e.aimZ*5,life:2.8,damage:23});
       e.attack=ram?2.1:2.6;
       return;
     }
@@ -266,7 +334,7 @@ function run(){
       p.x+=p.vx*dt;p.y+=p.vy*dt;p.z+=p.vz*dt;
       if(p.life<=0||p.y<0||p.y>4||blocked(p.x,p.y,p.z)){embers.splice(i,1);continue;}
       if(Math.hypot(p.x-player.x,p.z-player.z)<.38&&Math.abs(p.y-1)<.9){
-        embers.splice(i,1);damagePlayer(23);
+        embers.splice(i,1);damagePlayer(p.damage);
         if(!hp)return;
       }
     }
@@ -286,6 +354,7 @@ function run(){
       if(!e.life)continue;
       e.phase+=dt;e.hurt=Math.max(0,e.hurt-dt);
       const dx=player.x-e.x,dz=player.z-e.z,dist=Math.hypot(dx,dz);
+      if(e.type==='butcher'){updateButcher(e,dt,dx,dz,dist);continue;}
       if(e.type==='ram'||e.type==='furnace'){
         updateHeavy(e,dt,dx,dz,dist);
         if(!hp)break;
@@ -318,7 +387,7 @@ function run(){
       if(!e.life)continue;
       gl.uniform1f(u.held,e.hurt?1:0);
       gl.uniform1f(u.warning,e.windup>0?.48+.26*Math.sin(e.phase*15):0);
-      const angle=e.windup||e.rush?Math.atan2(-e.aimX,-e.aimZ):Math.atan2(e.x-player.x,e.z-player.z);
+      const angle=e.windup||e.rush||e.burst?Math.atan2(-e.aimX,-e.aimZ):Math.atan2(e.x-player.x,e.z-player.z);
       draw(models[e.type].mesh,e.x,droneHeight(e),e.z,angle);
     }
     gl.uniform1f(u.warning,0);

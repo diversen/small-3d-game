@@ -31,6 +31,7 @@ function createGameAudio() {
     reload: [.25, t => .24 * metal(t, 630) + .2 * metal(t - .12, 460) + .16 * hiss() * Math.exp(-18 * t)],
     loaded: [.12, t => .36 * metal(t, 940) + .2 * hiss() * Math.exp(-50 * t)],
     step: [.14, t => .095 * thump(t, 92, 75, 43) + .06 * hiss() * Math.exp(-33 * t)],
+    volley: [.29, t => .44 * thump(t, 58, 210, 14) + .18 * hiss() * Math.exp(-34 * t)],
     warning: [.5, t => .22 * metal(t, 480) + .27 * metal(t - .19, 720)],
     damage: [.36, t => .36 * thump(t, 46, 265, 13) + .22 * metal(t - .08, 180)]
   };
